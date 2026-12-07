@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "Please cite the preprint listed below when referring to this work."
+title: "Quantile estimation after selective batch deletion: The minimax cost of reporting one order statistic"
+version: "1"
+authors:
+  - given-names: Wenzhuo
+    family-names: Cao
+    affiliation: "Tsinghua University, Beijing, China"
+  - given-names: Shilei
+    family-names: Zheng
+    affiliation: "Nankai University, Tianjin, China"
+preferred-citation:
+  type: unpublished
+  title: "Quantile estimation after selective batch deletion: The minimax cost of reporting one order statistic"
+  authors:
+    - given-names: Wenzhuo
+      family-names: Cao
+      affiliation: "Tsinghua University, Beijing, China"
+    - given-names: Shilei
+      family-names: Zheng
+      affiliation: "Nankai University, Tianjin, China"
+  year: 2026
+  month: 12
+  version: "1"
+  notes: "Preprint, version 1."

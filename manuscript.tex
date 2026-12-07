@@ -1,0 +1,1111 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,left=24mm,right=24mm,top=22mm,bottom=21mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs}
+\usepackage[round,authoryear]{natbib}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Quantile estimation after selective batch deletion: The minimax cost of reporting one order statistic},
+ pdfauthor={Wenzhuo Cao and Shilei Zheng},
+ pdfsubject={Minimax comparison of order-statistic and raw-data reports},
+ pdfkeywords={batch deletion, distributed quantile estimation, minimax theory, Ramsey theorem},
+ pdfdisplaydoctitle=true}
+\urlstyle{same}
+\setlength{\emergencystretch}{1.2em}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\ind}{\mathbf 1}
+\DeclareMathOperator{\Bin}{Bin}
+\DeclareMathOperator{\Mult}{Mult}
+\DeclareMathOperator{\TV}{TV}
+\newcommand{\ord}{\mathrm{ord}}
+\newcommand{\des}{\mathrm{des}}
+\newcommand{\raw}{\mathrm{raw}}
+\begin{document}
+\setlength{\abovedisplayskip}{9pt plus 2pt minus 3pt}
+\setlength{\belowdisplayskip}{9pt plus 2pt minus 3pt}
+\begin{center}
+{\LARGE\bfseries Quantile estimation after selective batch deletion\par}
+\vspace{4pt}
+{\large The minimax cost of reporting one order statistic\par}
+\vspace{8pt}
+{\large Wenzhuo Cao\textsuperscript{1}\qquad Shilei Zheng\textsuperscript{2}\par}
+\vspace{3pt}
+{\small \textsuperscript{1}Tsinghua University, Beijing, China\qquad
+        \textsuperscript{2}Nankai University, Tianjin, China\par}
+\vspace{4pt}
+{\small\itshape Preprint, version 1 (7 December 2026)\par}
+\end{center}
+\vspace{2pt}
+\begin{abstract}
+A server must choose a threshold whose population quantile lies in a prescribed
+band. Each of \(m\) sites holds a batch of \(n\) scores. A selector can inspect
+every score and suppress entire batches before the server acts. We compare two
+reporting protocols at the critical deletion budget \(mD+c\sqrt m\), where
+\(D\) is a binomial total variation distance. For a common local rank we
+give an exact finite-sample minimax identity allowing arbitrary randomized
+aggregation. Under a strict binomial likelihood-ratio crossing, the same
+optimal limit holds when the ranks are site-specific and their allocation is
+drawn publicly before sampling. We also identify the loss from each
+prescribed allocation. With full batches, the server
+can construct two thresholds, one
+of which lies in the target band with probability tending to one uniformly
+over selectors. A converse based on a chain of populations gives the exact
+limiting success probability. For batches of 50 and the quantile band
+\([0.90,0.92]\), optimal
+limiting success at the window center rounds to \(13.35\%\) with one order
+statistic and equals \(50\%\) with full batches.
+\end{abstract}
+\noindent\textit{Keywords}\quad adaptive deletion, distributed quantile estimation,
+minimax probability, order statistics, robust inference.
+
+\section{The experiment and the separation}\label{sec:model}
+
+A calibration service wants a threshold between the 90th and 92nd
+percentiles of a score distribution. A site with 50 observations might send
+its 46th smallest score or transmit the entire batch. If sites may disappear
+because of the scores they hold, how much does the choice of report affect
+the probability of meeting the target?
+
+Let \(m\) sites each hold \(n\) independent real scores. The sites are
+independent, and all scores at site \(j\) have the same continuous distribution
+function \(F_j\). A continuous target distribution function \(F\) satisfies
+\(\|F_j-F\|_\infty\le h\) for every \(j\). Fix \(0<a<b<1\) and \(h\ge0\)
+such that \(p=a+h<q=b-h\). A threshold \(t\) succeeds if
+\(t\in I_F=\{x:a\le F(x)\le b\}\). The public parameters are \(m,n,a,b,h\)
+and the deletion budget \(d<m\).
+
+A selector observes the complete labelled sample and suppresses at most
+\(d\) sites. The server knows the roster and sees the identities of all
+respondents. In the \emph{order-statistic protocol}, site \(j\) sends its
+\(\ell_j\)th smallest score. The rank design
+\(\boldsymbol\ell=(\ell_1,\ldots,\ell_m)\) is fixed before sampling and
+known to the selector and server. A common-rank design uses \(\ell_j=\ell\)
+at every site.
+In the \emph{raw-data protocol}, it sends its full row of \(n\) scores with
+site membership intact. In either case, the server is an arbitrary Borel
+probability kernel from the received data to \(\RR\). It draws its private
+randomness after the response set is fixed. For a protocol \(\pi\), write
+\[
+ V_{\pi,m}(d)=\sup_K\inf_{F,F_1,\ldots,F_m,\,\mathcal D}
+       \PP_{F_1,\ldots,F_m,\,\mathcal D,K}\{\hat t\in I_F\},
+\]
+where \(\mathcal D\) ranges over admissible selectors. The infimum permits the
+selector to know the kernel. Randomized selectors give the same infimum as
+deterministic selectors by averaging over the selector's seed. The server may
+discard extra respondents, so it suffices to consider exactly \(d\) deletions.
+Write \(V_{\ell,m}\) for a specified common rank and \(V_{\boldsymbol\ell,m}\)
+for a specified design. The respective optima over common ranks and over all
+designs are \(V_{\ord,m}=\max_\ell V_{\ell,m}\) and
+\(V_{\des,m}=\max_{\boldsymbol\ell}V_{\boldsymbol\ell,m}\).
+For a public design law \(\mu\) on \(\{1,\ldots,n\}^m\), write
+\(V^{\rm pub}_{\mu,m}(d)\) for the same game with the following timing.
+The population laws are fixed, then a design is drawn independently of the
+scores from \(\mu\). Both parties observe the design and may condition
+their actions on it. The success probability averages over this draw.
+
+For \(1\le\ell\le n\), set
+\[
+ G_\ell(u)=\PP\{\Bin(n,u)\ge\ell\},\qquad
+ A_\ell=G_\ell(p),\quad B_\ell=G_\ell(q),\quad D_\ell=B_\ell-A_\ell .
+\]
+The likelihood ratio of the \(q\)-binomial mass to the \(p\)-binomial mass
+increases strictly with the count. Summing the positive excess gives
+\(D=\max_\ell D_\ell=\TV(\Bin(n,p),\Bin(n,q))\). Here \(\TV(P,Q)=
+\sup_E|P(E)-Q(E)|\). We call the crossing \emph{strict} if the two binomial
+masses differ at every integer count. In that case there is a unique maximizing
+rank. For a maximizing rank use \(A=A_\ell\), \(B=B_\ell\), and put
+\begin{equation}
+ (X,Y)\sim\mathcal N\!\left(0,
+ \begin{pmatrix}A(1-A)&A(1-B)\\A(1-B)&B(1-B)\end{pmatrix}\right),
+ \qquad H_{c,\ell}(s,t)=\PP\{X\le s,\ Y\ge t+c\}.
+ \label{eq:normal}
+\end{equation}
+The covariance is positive definite because \(0<A<B<1\). We suppress
+\(\ell\) in \(H_c\) when the rank is understood.
+
+\begin{theorem}[Minimax separation in the critical window]\label{th:main}
+Fix \(n,a,b,h\) and \(c\in\RR\). Let \(d_m=\lfloor mD+c\sqrt m\rfloor\).
+The optimal common-order-statistic success probability satisfies
+\begin{equation}
+ S(c):=\lim_{m\to\infty}V_{\ord,m}(d_m)=
+ \max_{\ell:\,D_\ell=D}\ \max_{z\in\RR}H_{c,\ell}(z,z).
+ \label{eq:scalar}
+\end{equation}
+Under a strict crossing with \(n\ge2\), deterministic and public random
+rank designs have the same optimal limit,
+\[
+ \lim_{m\to\infty}V_{\des,m}(d_m)
+ =\lim_{m\to\infty}\sup_\mu V^{\rm pub}_{\mu,m}(d_m)=S(c).
+\]
+Under these hypotheses the optimal raw-data success probability is
+\begin{equation}
+ R(c):=\lim_{m\to\infty}V_{\raw,m}(d_m)=
+ \tfrac12\sup_{-\infty\le s\le t\le+\infty}
+       \big\{H_c(t,s)+H_c(s,t)\big\}.
+ \label{eq:raw}
+\end{equation}
+In particular \(R(c)=1/2>S(c)\) for every \(c\ge0\), even with the
+site-specific choice of ranks. For \(n=50\),
+\(h=0\) and \([a,b]=[0.90,0.92]\), the maximizing local rank is \(46\) and
+\(D=0.197751731988\ldots\). At \(c=0\),
+\begin{equation}
+ 0.1335006822<S(0)<0.1335006824,\qquad R(0)=\tfrac12 .
+ \label{eq:numbers}
+\end{equation}
+Thus the two limiting success probabilities, expressed to two decimal places,
+are \(13.35\%\) and \(50.00\%\), a gap of \(36.65\) percentage points.
+\end{theorem}
+
+With tied binomial masses and \(n\ge2\), the right side of \eqref{eq:raw}
+is a lower bound on the raw-data limit inferior for each maximizing rank.
+It gives strict separation from the common-rank protocol at \(c\ge0\).
+For arbitrary prescribed designs at a tied crossing,
+Appendix~\ref{app:design} also gives strict separation for \(c>0\).
+For \(n=1\) the two experiments coincide. All scalar protocols considered
+here report one actual, prespecified order statistic from each responding site.
+
+The constant \(D\) has a population interpretation. Two probability laws
+admit a common \(\alpha\)-trimming exactly when their total variation
+distance is at most \(\alpha\) \citep[Proposition 2]{trimming}. For binomial
+laws the distance is an upper-tail difference \citep{adell}. This explains
+the location of the boundary. The two probabilities in
+\eqref{eq:scalar}--\eqref{eq:raw} depend on the joint fluctuations of the
+numbers of sites on the two sides of the target, and on which raw scores
+can still be observed together.
+
+Related work on untrusted batches studies distribution learning when a
+fraction of batches may be arbitrary \citep{qiao}. For distributed
+calibration, \citet{humbert} study quantiles of local quantiles, and
+\citet{kang} consider Byzantine reports. Our loss is the probability of
+placing one threshold in a two-sided population band when intact sites
+can be selectively erased. \citet[Theorem 5.3]{malinovsky} use Ramsey's
+theorem for finite-population median estimation with a restricted class of
+symmetric estimators. Related reductions arise in CDF estimation under
+integrated loss \citep{yu} and in optimal stopping with an unknown law
+\citep{correa}. Here the action is an arbitrary real threshold. A simultaneous
+coloring of rank assignments and ordered site labels gives one population
+for all outcomes of a public design draw.
+For full rows we use site membership to locate candidate bands and compare
+the distributions of labelled responses across neighbouring populations.
+
+\section{An exact minimax identity for scalar reports}\label{sec:ramsey}
+
+\begin{proposition}[Arbitrary randomized aggregation]\label{prop:finite}
+Fix \(\ell\), \(0\le d<m\) and \(r=m-d\). Write \(A=A_\ell,B=B_\ell\), and let
+\((L,U-L,m-U)\sim\Mult(m\,;A,B-A,1-B)\). Then
+\begin{equation}
+ V_{\ell,m}(d)=\max_{1\le k\le r}\PP\{L<k,\ U\ge k+d\}.
+ \label{eq:finite}
+\end{equation}
+A server returning the \(k\)th smallest surviving report for a maximizing
+\(k\) attains the value.
+\end{proposition}
+
+\begin{proof}
+Write \(I_F=[\lambda,\beta]\), using the first point where \(F\) reaches
+\(a\) and the last point where \(F\le b\). Continuity gives \(F(\lambda)=a\)
+and \(F(\beta)=b\), including when either level has a plateau. Let
+\(L_*,U_*\) count clean scalar reports below \(\lambda\) and at most \(\beta\),
+respectively. The corresponding probabilities at site \(j\) are at most
+\(A\) and at least \(B\). Coupling the three ordered categories at each site
+by one uniform variable gives \(L_*\le L\) and \(U_*\ge U\) simultaneously.
+If \(L<k\) and \(U\ge k+d\), every deletion leaves the \(k\)th surviving
+report in \(I_F\). This proves the lower bound.
+
+For the converse, apply Lemma~\ref{lem:word} in Appendix~\ref{app:design}
+to the single, common-rank assignment. In its uniform experiment let \(L,U\)
+be the clean report counts below \(p\) and at most \(q\). They have the
+stated trinomial law. Delete good reports first, breaking all choices
+by score order alone. The \(k\)th surviving report is good precisely on
+\(\{L<k,\ U\ge k+d\}\). Indeed, if \(U-L\ge d\), the surviving good
+ranks are \(L+1,\ldots,U-d\). If \(U-L<d\), none survive.
+
+The common-rank reports are iid continuous, so conditionally on their
+sorted values their labels form a uniform permutation. The selector uses
+only these values, making the ordered list \(\pi\) of retained labels a
+uniform injection independent of \(L,U\). For any rank weights supplied by
+Lemma~\ref{lem:word}, put \(\bar w_k=\EE_\pi w_{\pi,k}\). The rank
+payoff under this selector equals
+\[
+ \sum_{k=1}^r\bar w_k\,\PP\{L<k,\ U\ge k+d\}
+ \ \le\ \max_{1\le k\le r}\PP\{L<k,\ U\ge k+d\}.
+\]
+Equation~\eqref{eq:simramsey} bounds the worst-case success of every
+numerical kernel by this quantity plus an arbitrary \(\epsilon>0\).
+\end{proof}
+
+If \(D_\ell<D\), success in \eqref{eq:finite} requires \(U-L>d_m\), whose
+probability tends to zero. For a maximizing rank and
+\(k=mA+z\sqrt m+O(1)\), the joint count central limit theorem gives
+\eqref{eq:normal} and a limiting success probability \(H_c(z,z)\).
+The limits are zero if \((k-mA)/\sqrt m\) escapes to either infinity, by
+the corresponding marginal tail. Compactness along subsequences and the
+finiteness of the rank set give \eqref{eq:scalar}. Also
+\(H_0(z,z)<1/2\) for every \(z\). Use the \(X\) marginal when \(z<0\),
+the \(Y\) marginal when \(z>0\), and nonsingularity when \(z=0\).
+The maximum is attained and \(H_c\le H_0\) for \(c\ge0\).
+
+\subsection{The cost of a prescribed rank design}\label{sec:design}
+
+A site name can now carry information about a report's position. For
+example, let one site report the minimum of two observations and another
+the maximum of two from the same continuous law. The first report is smaller
+with probability \(5/6\), since the reverse ordering requires both observations
+at the second site to precede both at the first.
+
+\begin{theorem}[Site-specific ranks]\label{th:design}
+Suppose \(n\ge2\) and the maximizing rank \(\ell\) is unique. For a sequence
+of prescribed designs define the cumulative deficit
+\[
+ \Gamma_m=\frac{1}{\sqrt m}\sum_{j=1}^m (D-D_{\ell_j}).
+\]
+If \(\Gamma_m\to\gamma\in[0,\infty]\), then
+\begin{equation}
+ \lim_{m\to\infty}V_{\boldsymbol\ell,m}(d_m)=S(c+\gamma),
+ \qquad S(+\infty)=0. \label{eq:design}
+\end{equation}
+In particular, the common maximizing rank attains the optimum over all
+prescribed designs in the limit.
+\end{theorem}
+
+For example, \(o(\sqrt m)\) departures from the best rank leave the limit
+unchanged. A positive limiting deficit lowers it strictly, since the
+bivariate normal density is positive and the maximum in \eqref{eq:scalar}
+is attained. A pooled order statistic achieves the lower bound in
+\eqref{eq:design}. For the converse, the selector retains two fixed-size
+tails of the best-rank sample. It thins reports from the other sites so that
+their order among those tails, including their identities, is independent
+of the two clean endpoint counts for the best-rank sites. Appendix~\ref{app:design}
+proves the assertion for arbitrary numerical servers. When \(h=0\), its
+finite rank game shows that the public value equals the average of the
+fixed-assignment minimax values at every sample size.
+
+\section{Locating the target from surviving rows}\label{sec:lower}
+
+Fix any maximizing \(\ell\) and suppose \(n\ge2\). Write
+\[
+ \tau=1-D,\qquad \omega=(1-q+p)^n,\qquad
+ \alpha=\ell^{-1}\binom{n-1}{\ell-1}p^{\ell-1}(1-p)^{n-\ell},
+ \qquad \eta=m^{-1/4}.
+\]
+Here \(\tau>\omega\). Indeed, \(\tau\) is the overlap (sum of the
+pointwise minima) of the two Bernoulli product laws on \(\{0,1\}^n\),
+since their likelihood ratio depends only on the count. The sum of the
+products of the coordinatewise minima is \(\omega\). A word containing
+both symbols has strictly larger overlap than this product.
+
+For a response set \(R\), sort the \(T=n|R|\) received scores as
+\(s_1<\cdots<s_T\). Ties have probability zero. Let \(\xi=|R|/m\).
+Define \(e_g\) as the number of responding rows with at least \(\ell\) scores
+in positions \(1,\ldots,g\), divided by \(m\). Let \(h_{gk}\) be the number
+of responding rows having any score in positions \(g+1,\ldots,k\), also
+divided by \(m\). A closed interval \([s_i,s_j]\), \(i\le j\), is a
+\emph{candidate} if each applicable inequality in \eqref{eq:tests} holds
+for every \(0\le g<k\le T\).
+\begin{equation}
+\begin{array}{rll}
+ k<i          & e_g+\alpha h_{gk}\le A+(1+\alpha)\eta, &\text{(left)}\\
+ g\ge j       & \xi-e_g\le 1-B+\eta,                   &\text{(right)}\\
+ g<i,\ k\ge j & \xi-h_{gk}\le\omega+\eta.              &\text{(straddling)}
+\end{array}\label{eq:tests}
+\end{equation}
+All counts and tests use data available to the server.
+
+\begin{lemma}\label{lem:witness}
+Uniformly over the site and target laws, the following event has probability
+\(1-o(1)\) under the clean sample. For \emph{every} response set of size at
+least \(m-d_m\), the interval between its first and last scores in \(I_F\)
+exists and is a candidate contained in \(I_F\). For all sufficiently large
+\(m\), no such response set can have three pairwise disjoint candidates.
+\end{lemma}
+
+\begin{proof}
+For real cuts \(x\le y\), let \(E_x\) mean that a row has at least \(\ell\)
+scores at most \(x\), and let \(M_{xy}\) mean that it has a score in \((x,y]\).
+At site \(j\), set \(u=F_j(x),v=F_j(y)\). If \(v\le p\), differentiation of
+\(G_\ell\) and integration give
+\[
+ G_\ell(p)-G_\ell(u)\ \ge\
+ \frac{n}{\ell}\binom{n-1}{\ell-1}(1-p)^{n-\ell}(p^\ell-u^\ell)
+ \ \ge\ n\alpha(p-u).
+\]
+Since \(\PP_j(M_{xy})\le n(v-u)\), this implies
+\(\PP_j(E_x)+\alpha\PP_j(M_{xy})\le A\). If \(u\ge q\), then
+\(\PP_j(E_x^c)\le1-B\). If \(u\le p\) and \(v\ge q\), then
+\(\PP_j(M_{xy}^c)=(1-v+u)^n\le\omega\).
+
+The clean empirical frequencies of \(E_x\) and \(M_{xy}\) are simultaneously
+within \(\eta\) of their means with probability \(1-o(1)\), uniformly in
+the laws. To see this, take a grid at multiples of \(1/J\) in the continuous
+mean distribution \(m^{-1}\sum_jF_j\), with
+\(J=\lceil8n/\eta\rceil\) and exterior cuts \(\pm\infty\).
+At all \(O(J^2)\) grid pairs, Hoeffding's inequality \citep{hoeffding}
+gives error at most \(\eta/2\) except with probability
+\(O(J^2\exp(-m\eta^2/2))\). For arbitrary \(x,y\), inner and outer
+grid brackets for \((x,y]\) differ by at most two grid strips, taking an
+empty inner interval when the cuts are in the same strip. The mean
+probability that a row hits the difference is at most \(2n/J\).
+One strip suffices for \(E_x\). This proves the uniform assertion, also
+for complements.
+
+A row hits \(I_F=[\lambda,\beta]\) with probability at least \(1-\omega>D\).
+Independence implies that more than \(d_m\) clean rows hit \(I_F\) with
+probability \(1-o(1)\), uniformly. On the intersection of the two events,
+fix any admissible \(R\). Let \(s_i,s_j\) be its first and last good
+scores. For an internal gap \(g<i\) use the physical cut \(s_g\), for
+which \(F(s_g)<a\). For an internal gap \(g\ge j\) use
+\(\max(s_g,\beta)\), which lies in \([s_g,s_{g+1})\) and has target
+probability at least \(b\). In the other internal gaps take \(s_g\), and
+use infinite exterior cuts. These cuts give exactly the observed rank
+splits, including when \(s_i=s_j\) or the target has a flat level. For each
+test in \eqref{eq:tests} the corresponding one-site inequality therefore
+holds at every site. Each response count integrates a nonnegative row
+function with the original denominator \(m\). Deletion can only decrease
+it relative to the clean count at the same cuts. The uniform empirical
+bound proves that \([s_i,s_j]\) passes all three tests.
+
+Finally, suppose three disjoint candidates have right endpoints at ranks
+\(j_1<j_2<j_3\) in left-to-right order. Take \(g=j_1,k=j_2\).
+The last, first and middle candidates respectively require the left, right
+and straddling tests at these same cuts. Adding the first two inequalities
+and substituting the third gives
+\[
+ \xi+\alpha h_{gk}\le\tau+(2+\alpha)\eta,\qquad
+ h_{gk}\ge\xi-\omega-\eta
+ \quad\Longrightarrow\quad
+ \xi\le\tau-\frac{\alpha}{1+\alpha}(\tau-\omega)+2\eta .
+\]
+The lower bound \(1-d_m/m\) for \(\xi\) tends to \(\tau\), while
+\(\alpha(\tau-\omega)/(1+\alpha)>0\). This excludes three disjoint
+candidates for all sufficiently large \(m\).
+\end{proof}
+
+The server can now compute two thresholds. It takes the smallest right
+endpoint of a candidate, removes every candidate containing it and repeats
+if any remain. The witnesses for successive choices are disjoint, so two
+choices suffice by Lemma~\ref{lem:witness}. This is the usual piercing
+argument for intervals \citep[Theorem 1.1(a)]{gallai}. If one point suffices,
+the server repeats it. The family contains \([s_1,s_T]\), and the rule
+can use a fixed fallback if a third point is needed at small \(m\).
+A fair private draw between the two points gives worst-case success at least
+\((1-o(1))/2\).
+
+For the full window, the server can allocate unequal probabilities. Let
+\(C_g=me_g\), and take a nondecreasing \(f:\mathbb Z\to[0,1]\).
+Request mass \(w_{ij}=\min\{1-f(C_{i-1}),f(C_j)\}\) on each candidate
+\([s_i,s_j]\). Two disjoint candidates in order have total requested mass
+at most one, by monotonicity of \(C_g\) and \(f\). Define \(b_0=0\) and
+take \(b_j\) to be the maximum of \(b_{j-1}\) and all
+\(b_{i-1}+w_{ij}\) for candidates ending at \(j\). This recursion gives
+the maximum total weight of disjoint candidates ending by \(j\). The lemma
+implies \(b_T\le1\) for all sufficiently large \(m\). Placing mass
+\(b_j-b_{j-1}\) at \(s_j\) meets every request, with any residual mass at
+\(s_1\). The construction consists of finitely many comparisons.
+
+For the true-band witness, \(C_{i-1}\le L_*\) and \(C_j\ge U_*-d_m\),
+where the clean counts refer to the local \(\ell\)th order statistics as
+in Proposition~\ref{prop:finite}. Its coupling and Lemma~\ref{lem:witness}
+give worst-case success at least
+\begin{equation}
+ \EE\min\{1-f(L),f(U-d_m)\}-o(1). \label{eq:payoff}
+\end{equation}
+The error is uniform in \(f\). The following identity will also be used
+for the converse. For integer random variables \(L,Z\) of finite support,
+\begin{equation}
+ \sup_{f\,\uparrow}\EE\min\{1-f(L),f(Z)\}
+ =\tfrac12\sup_{k_1\le k_2}
+ \{\PP(L<k_2,Z\ge k_1)+\PP(L<k_1,Z\ge k_2)\},
+ \label{eq:twocut}
+\end{equation}
+where \(0\le f\le1\) and integer cutoffs can include \(\pm\infty\).
+The two-jump choice \(f(x)=(\ind\{x\ge k_1\}+\ind\{x\ge k_2\})/2\)
+attains each expression on the right. Conversely, integrate the indicator
+of \(v\le f(Z)\), \(f(L)<1-v\) over \(0<v<1\) and pair the levels \(v,1-v\).
+Their generalized inverse cutoffs give the two probabilities on the right.
+The finitely many levels equal to attained values do not affect the integral.
+Taking \(Z=U-d_m\), cutoffs centered at \(mA\) on the \(\sqrt m\) scale
+and the joint count limit in \eqref{eq:normal} proves achievability in
+\eqref{eq:raw}. Infinite normalized cutoffs follow by marginal tightness.
+
+\section{A converse for the full labelled sample}\label{sec:upper}
+
+Assume a strict crossing and \(n\ge2\). We construct a chain of populations
+with disjoint target bands and compare their surviving data at adjacent edges.
+
+Set \(\epsilon=m^{-2}\), \(p'=p-\epsilon,\ q'=q+\epsilon\), and
+\(w=q'-p'\). For each integer \(i\) put \(B_i^*=[2i,2i+1]\) and choose
+\(x_i\) in the gap immediately to its right. In population \(i\), let
+\(S_i\) be the common one-score distribution, uniform within each block,
+with respective masses on \(B_i^*,B_{i-k}^*,B_{i+k}^*\) given by
+\[
+ w,\qquad w(p'/q')^k,\qquad w\{(1-q')/(1-p')\}^k,\qquad k\ge1 .
+\]
+The total mass left of \(B_i^*\) is \(p'\), and the mass to its right is
+\(1-q'\). Compose \(S_i\) with the increasing polygonal map fixing 0 and 1
+and sending \(p',q'\) to \(a-\epsilon,b+\epsilon\). This gives an admissible
+target whose good band lies inside \(B_i^*\). All these constructions use
+sufficiently large \(m\).
+
+Write \(P_i=S_i^{\otimes n}\) for a row law. At the edge between populations
+\(i\) and \(i+1\), let \(N\) count row scores at most \(x_i\).
+The row likelihood ratio is
+\[
+ \frac{dP_i}{dP_{i+1}}
+       =(q'/p')^N\{(1-q')/(1-p')\}^{n-N}.
+\]
+By strict crossing it exceeds one on \(+=\{N\ge\ell\}\) and is below one on
+\(-=\{N<\ell\}\), with a fixed positive margin for all large \(m\).
+At \(c=0\), a comparison of just these two populations gives a weaker
+bound. Maximally couple their rows independently. The number of unequal
+rows is binomial with success probability \(G_\ell(q')-G_\ell(p')\).
+With probability tending to \(1/2\) there are at most \(d_m\) such rows,
+and erasing them, padding deletions by roster order, gives identical transcripts.
+Each selector can simulate
+the coupling conditional on its own rows. Disjoint target bands then bound
+average success by \(3/4+o(1)\). To obtain the exact value we use both
+neighbours of each population.
+
+To generate a labelled transcript with law \(K_i(v)\) on \(r=m-d_m\)
+responses, draw \(v\) independent rows from \(P_{i+1}(\cdot\mid+)\) and \(r-v\)
+independent rows from \(P_i(\cdot\mid-)\), independently across the two
+groups. Assign the slots a uniform ordered injection of the roster labels,
+then display the rows by identity.
+
+In population \(i\), classify the \(\ell\)th score of each clean row into
+\(G_0,G_1,G_2\) according as it is below \(x_{i-1}\), between
+\(x_{i-1},x_i\), or above \(x_i\). Define \(L,U\) so the stratum sizes are
+\(L,U-L,m-U\). Their trinomial probabilities are \(A_m,B_m-A_m,1-B_m\),
+where \(A_m=G_\ell(p'),\ B_m=G_\ell(q')\). These counts have the same
+distribution for every \(i\). For fixed \(M>0\), write
+\(J_m=\mathbb Z\cap[mA-M\sqrt m,mA+M\sqrt m]\). This window is inside
+\([0,r]\) for large \(m\), since \(0<A<1-D\).
+
+\begin{lemma}[Conditional transcript law]\label{lem:transcript}
+Fix \(L=l,\ U=u\), and let \(z=u-d_m\). If \(l,z\in J_m\), a selector in
+population \(i\) can produce a transcript within \(C\exp(-\kappa m)\) in
+total variation of either \(K_i(z)\), or \(K_{i-1}(j)\) for any
+\(j\in J_m\) with \(j\le l\). The constants are uniform in the stated
+totals, indices and \(i\) for fixed \(M,c\). Total variation here includes
+both the observed rows and their identities.
+\end{lemma}
+
+\begin{proof}
+On the right edge keep all \(m-u\) rows of \(G_2\) and fill \(t=z\)
+slots from the surplus pool \(\mathcal S=G_0\cup G_1\), using requested
+law \(Q=P_{i+1}\) conditional on \(\mathcal S\). On the left edge keep a
+uniform \(j\) of the \(l\) rows in \(G_0\) and fill \(t=r-j\) slots from
+\(\mathcal S=G_1\cup G_2\), using \(Q=P_{i-1}\) conditional on that pool.
+In both cases the kept stratum has exactly the required conditional row
+law. Write \(P=P_i\).
+
+Divide the surplus pool into nonempty subtypes
+\(\gamma=G_g\cap\{N=k\}\), using the count \(N\) at the chosen edge.
+The likelihood ratio is constant on \(\gamma\), so
+\(P(\cdot\mid\gamma)=Q(\cdot\mid\gamma)\) for the full row, and
+\(P(\gamma)>Q(\gamma)\) on the surplus pool. Independently draw \(t\)
+ordered subtype requests from \(Q(\cdot\mid\mathcal S)\). Given \(l,u\),
+let \(h_g\) be the fixed size of \(G_g\). The available and requested
+counts of each subtype are independent with distributions
+\[
+ \Bin\!\left(h_g,\frac{P(\gamma)}{P(G_g)}\right),
+ \qquad
+ \Bin\!\left(t,\frac{Q(\gamma)}{Q(\mathcal S)}\right).
+\]
+Here \(h_g=mP(G_g)+O_{M,c}(\sqrt m)\), and
+\(t=mQ(\mathcal S)+O_{M,c}(\sqrt m)\), because \(Q(\mathcal S)=A_m\)
+on the right and \(1-B_m\) on the left. The mean excess of available
+over requested rows is \(m(P(\gamma)-Q(\gamma))+O_{M,c}(\sqrt m)\).
+Each possible subtype has positive limiting mass, since the three
+one-score regions have positive limiting probabilities. Strict crossing
+bounds the limiting excess away from zero over the finitely many subtypes
+and both branches. Translation removes dependence on \(i\).
+Hoeffding's inequality and a union bound now give total shortage probability
+\(\delta_m\le C\exp(-\kappa m)\), conditionally on \(l,u\).
+
+Fill the ordered requests by sampling genuine rows uniformly without
+replacement within each subtype. On shortage return a uniform set of \(r\)
+rows. To check the law, first shuffle each host stratum independently.
+Conditional on \(l,u\), its anonymous row arrays have independent
+within-stratum laws and their combined list of labels is an independent
+uniform permutation. All subsequent slot choices use the arrays and fresh
+coins alone. Their labels are therefore a uniform injection independent of
+the ordered retained marks, also on fallback. At a fixed ordered request
+vector \(v\) and with adequate supply, the selected marks have the required
+product law. Indeed, conditional on the subtype allocation the host marks
+are independent with their subtype laws, and the selected slots are
+distinct. The adequacy event depends only on that allocation and \(v\).
+
+Write \(\pi_v\) for the request probabilities and \(e_v\) for the conditional
+shortage probability at \(v\). If \(T_v\) is the required labelled
+transcript law at \(v\) and \(B_v\) the fallback law, the actual law is
+\(\sum_v\pi_v[(1-e_v)T_v+e_v B_v]\). Its distance from
+\(\sum_v\pi_v T_v\) is at most \(\sum_v\pi_v e_v\le\delta_m\).
+Displaying the retained data by label also specifies the silent set.
+\end{proof}
+
+For a fixed server, let \(\phi_i(k)=\PP_{K_i(k)}\{\hat t\le x_i\}\),
+including its private draw. A correct threshold in population \(i\) is
+at most \(x_i\) and greater than \(x_{i-1}\). Given central totals, the
+selector chooses the more damaging edge and, on the left, its index.
+Thus conditional success is at most
+\[
+ \min\{\phi_i(z),\,1-\max_{j\in J_m:\,j\le l}\phi_{i-1}(j)\}+\delta_m .
+\]
+In particular this argument permits \(z>l\). In that case two neighbours
+conditioned on the same totals have disjoint feasible plus-count ranges
+at their common edge. The lemma supplies the indicated edge law separately
+for each admissible index.
+
+Average over populations \(i=1,\ldots,N_0\), and denote the mean of the
+functions \(\phi_i\) by \(\bar\phi\). For \(k\in J_m\) set
+\(f(k)=\max_{j\in J_m,\,j\le k}\bar\phi(j)\).
+The average of the minima is at most the minimum of the averages, and the
+average of the maxima is at least the maximum of the averages. Shifting
+the index of the population average by one costs at most \(1/N_0\).
+It follows that the average conditional success is bounded by
+\(\min\{f(z),1-f(l)\}+1/N_0+\delta_m\), with a single nondecreasing
+\(f\) for all central count pairs. Extend \(f\) monotonically to
+\(\mathbb Z\). The worst-case success for this server is at most
+\begin{equation}
+ \sup_{f\,\uparrow}\EE\min\{f(U-d_m),1-f(L)\}
+ +\PP\{L\notin J_m\ \text{or}\ U-d_m\notin J_m\}
+ +1/N_0+\delta_m . \label{eq:converse}
+\end{equation}
+The expectation here uses \(A_m,B_m\). Their \(O(m^{-2})\) perturbations
+from \(A,B\) preserve the centered count limit. Apply \eqref{eq:twocut}
+to the first term. Along any subsequence of near-optimal cutoff pairs,
+center them at \(mA\), divide by \(\sqrt m\), and extract extended-real
+limits. The joint central limit theorem applies at finite cutoffs, and
+marginal tightness handles the infinite cutoffs. This bounds the limiting
+first term by the right side of \eqref{eq:raw}. Let \(m\) tend to infinity
+at fixed \(M,N_0\), then send \(M,N_0\) to infinity.
+Together with \eqref{eq:payoff}, this proves \eqref{eq:raw}.
+
+For \(s\le t\), consider \(E=\{X\le t,Y\ge s+c\}\) and
+\(J=\{X\le s,Y\ge t+c\}\). If \(s+t\le0\), the reflection of \(J\)
+through the origin has first coordinate at least \(-s\ge t\).
+If \(s+t>0\) and \(c\ge0\), it has second coordinate at most
+\(-t-c<s+c\). Thus the reflected event and \(E\) are disjoint up to null
+boundaries for \(c\ge0\). Central symmetry gives
+\(\PP(E)+\PP(J)\le1\). The choice \(s=-\infty,t=+\infty\) gives equality
+in this sum. This establishes the \(1/2\) plateau in Theorem~\ref{th:main}.
+
+\section{The size of the gap}\label{sec:numbers}
+
+Take \(n=50\), \(p=a=0.90\) and \(q=b=0.92\). The binomial likelihood ratio
+\((q/p)^k((1-q)/(1-p))^{50-k}\) is below one at \(45\) and above one at
+\(46\). The exact binomial sums give
+\(A=0.431198406829\ldots\) and \(B=0.628950138817\ldots\).
+To evaluate the global maximum in \eqref{eq:scalar}, set
+\(J(z)=H_0(z,z)\), write \(s_x,s_y\) for the marginal standard deviations
+in \eqref{eq:normal}, and put
+\(\rho=A(1-B)/(s_xs_y)\), \(w_0=\sqrt{1-\rho^2}\).
+Let \(\phi,\Phi\) be the standard normal density and distribution function.
+The set \(\{(x,y,z):x\le z\le y\}\) is convex, so Gaussian integration
+makes \(J\) log-concave \citep{prekopa}. Differentiating both moving
+boundaries gives
+\begin{equation}
+ J'(z)=\frac{\phi(z/s_x)}{s_x}\Phi(k_xz)
+       -\frac{\phi(z/s_y)}{s_y}\Phi(k_yz),\qquad
+ k_x=\frac{\rho/s_x-1/s_y}{w_0},\quad
+ k_y=\frac{1/s_x-\rho/s_y}{w_0}.
+ \label{eq:derivative}
+\end{equation}
+
+Interval evaluation gives opposite signs, positive then negative, at
+\(z_-=-0.017091041005\) and \(z_+=-0.017091041004\).
+Log-concavity puts the global maximum between them.
+The Gaussian orthant identity gives \(J(0)=1/4-\arcsin(\rho)/(2\pi)\).
+Integrating \eqref{eq:derivative} from \(z_-\) to zero by the composite
+midpoint rule with 1,024 cells incurs error at most
+\(200|z_-|^3/(24\cdot1024^2)\). Indeed \(s_x,s_y>0.45\),
+\(|k_x|,|k_y|<10\), and two differentiations of each term in
+\eqref{eq:derivative} give \(|J'''|<200\) on \(|z|\le0.02\).
+Adding the possible increase \(5(z_+-z_-)\), since \(|J'|<5\), yields
+the enclosure \eqref{eq:numbers}. The accompanying script performs
+these operations with outward-rounded intervals and evaluates the binomial
+crossing with rational arithmetic.
+
+\begin{table}[htbp]
+\centering
+\caption{Optimal common-rank reporting at the window center. Every row
+optimizes over the common local rank and the server rank in
+\eqref{eq:finite}. The optimal local rank is \(46\) throughout.}
+\label{tab:finite}
+\begin{tabular}{rrrr}
+\toprule
+Sites \(m\)&Deletions \(\lfloor mD\rfloor\)&Server rank \(k\)&Success probability\\
+\midrule
+100     & 19    & 44     & 0.16899074\\
+500     & 98    & 216    & 0.15101666\\
+2,000   & 395   & 862    & 0.13867147\\
+10,000  & 1,977 & 4,311  & 0.13588024\\
+50,000  & 9,887 & 21,557 & 0.13469122\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At 500 sites the optimal common-rank success probability still exceeds
+\(15\%\) (Table~\ref{tab:finite}). In fact site-specific ranks can improve
+finite-sample success in this very example. With \(m=7\) and \(d_m=1\),
+the exact common-rank optimum is in \((0.19376321,0.19376322)\).
+Give six sites rank 46 and one site rank 45, then return the fourth
+smallest of the six surviving reports. Its worst-case success is in
+\((0.19536198,0.19536199)\). To verify these intervals, the coefficient
+of \(x^l y^u\) in
+\(\prod_j[(1-B_{\ell_j})+(B_{\ell_j}-A_{\ell_j})y+A_{\ell_j}xy]\)
+gives the probability of the two clean counts. For a fixed pooled rank
+\(k\), sum over \(l<k,\ u\ge k+1\). Outside this event a suitable deletion
+makes the rank miss. The script evaluates the coefficients exactly and
+checks all 50 common ranks.
+
+For a design using rank 45 at
+\(\lfloor\sqrt m\rfloor\) sites and rank 46 elsewhere, Theorem~\ref{th:design}
+gives \(S(D-D_{45})\) at the center. The deficit \(D-D_{45}\) is
+\(0.0220010260\ldots\), and the limiting success is between \(0.12470889\)
+and \(0.12470890\). The script verifies this second enclosure using the same
+normal boundary integral.
+
+An example with a closed form is \(n=3\), \(p=1/4\),
+\(q=3/4\). Then \(\ell=2\), \((A,B)=(5/32,27/32)\), and \(J\) is even
+by reflection and coordinate exchange. Log-concavity gives
+\(S(0)=J(0)=1/4-\arcsin(5/27)/(2\pi)\), while \(R(0)=1/2\).
+
+The full-row procedure counts the sites with any observation between two proposed cuts,
+including sites whose reported local quantile would lie outside those
+cuts. This count is what excludes three disjoint candidate bands in
+Lemma~\ref{lem:witness}. The sharp raw-data converse uses strict crossing
+to ensure a positive supply margin for each requested row subtype. At a
+tied binomial mass, that margin vanishes and the exact raw-data value
+remains open.
+
+\appendix
+\section{A labelled converse for prescribed ranks}\label{app:design}
+
+Fix \(m,n,d\), put \(r=m-d\), and let \(\Lambda\) be any nonempty set of
+rank assignments in \(\{1,\ldots,n\}^m\). In the \emph{uniform experiment}
+the full array consists of \(mn\) independent uniforms on \((0,1)\).
+For assignment \(\lambda\in\Lambda\) and surviving set \(R\) of size \(r\),
+write \(\pi_R\) for its labels in increasing order of reported scores and
+\(J_{R,k}\) for the indicator that its \(k\)th report lies in \([p,q]\).
+Both depend on \(\lambda\). For each ordered injection \(\pi\) of \(r\)
+labels, \(w_{\lambda,\pi,\cdot}\) denotes a probability vector on
+\(\{1,\ldots,r\}\). A server using these vectors returns the report at
+its randomly chosen rank.
+
+\begin{lemma}[Simultaneous Ramsey bound]\label{lem:word}
+Fix an arbitrary family of numerical server kernels \(K_\lambda\) and
+\(\epsilon>0\). There exist a continuous common site CDF \(S\), an admissible
+target \(F\), and vectors \(w_{\lambda,\pi,\cdot}\) with the following
+property. For any family of selectors \(\mathcal A_\lambda\) in the uniform
+experiment, there is a physical selector \(\widehat{\mathcal A}\) that
+observes the assignment and satisfies, for every \(\lambda\in\Lambda\),
+\begin{equation}
+ \PP_{S,\,\widehat{\mathcal A}_\lambda,\,K_\lambda}\{\hat t\in I_F\}
+ \le \EE_{\rm unif,\,\mathcal A_\lambda}
+       \sum_{k=1}^r w_{\lambda,\pi_R,k}J_{R,k}+\epsilon .
+ \label{eq:simramsey}
+\end{equation}
+Here both selectors retain exactly \(r\) sites. The same \(S,F\) work for
+all assignments, including when \(\Lambda=\{1,\ldots,n\}^m\).
+\end{lemma}
+
+\begin{proof}
+For an ordered input \(\mathbf y\), denote the actual output CDF by
+\(K_{\lambda,\pi}(\mathbf y,(-\infty,t])\) when the labels in order are
+\(\pi\). This records the silent set as well. Take disjoint, ordered unit
+intervals \(I_i\), \(i\ge1\), separated by gaps, with midpoints \(t_i\).
+Color each tuple \(i_0<\cdots<i_r\) by the vector whose
+\((\lambda,\pi,j)\) coordinate, \(0\le j\le r\), is
+\[
+ \EE K_{\lambda,\pi}\big((Y_{i_l})_{l\ne j},(-\infty,t_{i_j}]\big),
+ \qquad Y_i\ \text{independently uniform on }I_i ,
+\]
+rounded down to a mesh of width \(\eta>0\). There are
+\(|\Lambda|(m)_r(r+1)\) coordinates, where \((m)_r=m!/(m-r)!\), and
+finitely many colors. The infinite Ramsey theorem \citep{ramsey} gives
+one infinite homogeneous set for this vector.
+In that set, alternate \(r+1\) anchor cells with \(r\) input cells.
+For fixed \(\lambda,\pi\), the expected output CDF for these same inputs
+at the successive anchors has values \(v_0\le\cdots\le v_r\).
+For any other configuration on the homogeneous set with \(j\) input
+cells below its anchor, the expected CDF is within \(\eta\) of \(v_j\).
+Set \(w_{\lambda,\pi,k}=v_k-v_{k-1}\) and add the remaining mass
+\(1-v_r+v_0\) to rank one. The construction retains each ordered label
+list separately. No exchangeability across different local ranks is used.
+
+Choose \(M\) occupied cells from this same set, putting mass \(1/M\)
+uniformly in each to define the raw score CDF \(S\). Reserve unused
+anchors \(t_-,t_+\) after \(\lceil Mp\rceil-1\) and \(\lfloor Mq\rfloor+1\)
+occupied cells, respectively. For large \(M\) their masses satisfy
+\(p_M=S(t_-)<p<q<q_M=S(t_+)\), with both endpoint errors at most \(1/M\).
+Let \(J\) be the increasing polygonal map through
+\((0,0),(a,p),(b,q),(1,1)\), and set \(F=J^{-1}\circ S\). The maximum
+of \(|J(u)-u|\) is \(h\), so \(\|S-F\|_\infty\le h\) and
+\(I_F=\{t:p\le S(t)\le q\}\subset(t_-,t_+)\).
+Thus the difference of output CDFs at the anchors bounds success for any
+real-valued output, including a kernel with atoms or one using report spacings.
+
+Given a physical score in occupied cell \(b\), generate
+\(\widetilde U=(b-1+W)/M\) using a fresh independent uniform \(W\) for
+each raw observation. The auxiliary array is unconditionally iid uniform.
+Apply \(\mathcal A_\lambda\) to that array with its own seed and retain
+the corresponding physical rows. Condition on all cell indices, the
+auxiliary array and the selector seed. When all \(mn\) cells are distinct,
+these variables determine which physical observation supplies each site's
+report and the full order \(\pi_R\). The physical positions within the
+selected cells still have their independent uniform laws. This last step
+uses the fresh draws even when the auxiliary selector inspects spacings.
+
+Let \(l,u\) count the retained reports below the two anchors. The conditional
+success probability is at most
+\[
+ v_u-v_l+2\eta
+ \ \le\ \sum_{k=1}^r w_{\lambda,\pi_R,k}\ind\{l<k\le u\}+2\eta ,
+\]
+with the \(v_j\) for this \(\lambda,\pi_R\). If no auxiliary raw score
+lies in \([p_M,p]\cup[q,q_M]\), the indicators on the right equal \(J_{R,k}\).
+A collision among any two raw cell indices has probability at most
+\(\binom{mn}{2}/M\), and the endpoint strips cost at most \(2mn/M\).
+Both events are defined on the full array before any choice of ranks or
+responders. Integration gives \eqref{eq:simramsey} with error at most
+\(2\eta+(\binom{mn}{2}+2mn)/M\), uniformly in \(\lambda\) and the
+selectors. Choose \(\eta\) small and \(M\) large at fixed \(m,n,d\).
+\end{proof}
+
+\smallskip\noindent\emph{The finite rank game.}
+For a fixed assignment define
+\begin{equation}
+ W_{\lambda,m}(d)=\max_w\EE_{\rm unif}
+       \min_{R:\,|R|=r}\sum_{k=1}^r w_{\pi_R,k}J_{R,k}.
+ \label{eq:wordgame}
+\end{equation}
+The maximum exists by continuity on a finite product of simplices.
+After Lemma~\ref{lem:word} supplies its vectors, let each uniform selector
+choose the first minimizing set in a fixed enumeration, a measurable
+choice. The right side of \eqref{eq:simramsey} is then at most
+\(W_{\lambda,m}(d)+\epsilon\). Averaging at the \emph{same} \(S,F\)
+and letting \(\epsilon\downarrow0\) gives
+\begin{equation}
+ V_{\lambda,m}(d)\le W_{\lambda,m}(d),\qquad
+ V^{\rm pub}_{\mu,m}(d)\le\sum_{\lambda}\mu(\lambda)W_{\lambda,m}(d).
+ \label{eq:pubgame}
+\end{equation}
+The hard population may depend on the entire proposed kernel family,
+\(m\), and the accuracy. A population fixed for every server could always
+be served by a constant threshold chosen inside its own target band.
+If a data-independent public seed conveys information beyond the assignment,
+average the server kernel over that seed conditional on \(\lambda\) before coloring.
+The constructed selector uses only the assignment and scores, so under
+this attack the transcript is independent of the residual seed given
+\(\lambda\).
+
+When \(h=0\), both inequalities in \eqref{eq:pubgame} are equalities
+at every \(m\). Hence \(\sup_\mu V^{\rm pub}_{\mu,m}(d)
+=\max_\lambda V_{\lambda,m}(d)\) even at finite sample sizes.
+Indeed, \(F_j=F\), and applying \(F\) to all raw scores
+gives independent uniforms. Their order is preserved almost surely,
+including for continuous \(F\) with plateaus. Conditional on the full
+sample and the retained set, a server using a maximizing \(w\) in
+\eqref{eq:wordgame} succeeds with the displayed rank payoff for that set,
+which is at least its minimum over sets. This holds for every selector
+at every common \(F\), and each realized assignment may use its own
+maximizing \(w\).
+
+\smallskip\noindent\emph{Why the public draw matters.}
+Take \(m=n=2\), \(d=h=0\), \([a,b]=[1/4,3/4]\), and assign ranks
+\((1,2)\) or \((2,1)\) with equal probability. Consider the particular
+server that uses only site one's report \(Y\) and returns \(\min(Y,0)\)
+in the first assignment and \(\max(Y,0)\) in the second. The respective
+CDFs of the unmodified \(F(Y)\) are \(2u-u^2\) and \(u^2\), giving each
+report a hit probability of \(1/2\). If \(F(0)<1/4\), the first rule
+always misses and the second
+retains its success probability of \(1/2\). For \(F(0)>3/4\) the roles
+reverse. If \(F(0)\in[1/4,3/4]\), the first rule succeeds precisely when
+\(F(Y)\ge1/4\) and the second when \(F(Y)\le3/4\), each with probability
+\(9/16\). Thus for this server the worst success after averaging over the
+public draw is \(1/4\), whereas each assignment separately has worst
+success zero. Translations of a continuous distribution realize both
+extremes. This is why \eqref{eq:pubgame} requires one population for
+the entire kernel family.
+
+\begin{proof}[Proof of Theorem~\ref{th:design}]
+Write \(e_s=\#\{j:\ell_j=s\}\) for \(s\ne\ell\), \(e=\sum_{s\ne\ell}e_s\)
+and \(N=m-e\). Any fixed uniform selector bounds the minimum in
+\eqref{eq:wordgame} from above for every \(w\). Erasing good reports first gives
+\begin{equation}
+ V_{\boldsymbol\ell,m}(d_m)\le W_{\boldsymbol\ell,m}(d_m)\le
+ \PP\big\{\textstyle\sum_j M_j>d_m\big\},\qquad
+ M_j\ \text{independent Bernoulli}(D_{\ell_j}).
+ \label{eq:allgood}
+\end{equation}
+The sum has mean \(mD-\sqrt m\,\Gamma_m\) and variance at most \(m/4\).
+If \(\Gamma_m\to\infty\), Chebyshev's inequality proves the claim.
+For a finite limit \(\gamma\), uniqueness gives \(e=O(\sqrt m)\), since
+\(D-\max_{s\ne\ell}D_s>0\).
+
+For the lower bound couple the two endpoint indicators at every site as in
+Proposition~\ref{prop:finite}, now using \(A_{\ell_j},B_{\ell_j}\).
+Let \(L_*,U_*\) denote the comparison counts with those endpoint probabilities.
+Their means differ by \(mD-\sqrt m\,\Gamma_m\). Centered at their own means
+and divided by \(\sqrt m\), the counts converge jointly to \((X,Y)\) of
+\eqref{eq:normal}. The \(N\) best-rank rows give this limit, and each
+coordinate of the sum over the other rows has variance at most \(e\).
+Return pooled surviving rank
+\(k=\lfloor\sum_j A_{\ell_j}+z\sqrt m\rfloor\).
+This rank is admissible for large \(m\), since \(k/m\to A\in(0,1-D)\).
+Every deletion succeeds on \(L_*<k,\ U_*\ge k+d_m\). Maximizing over \(z\)
+gives \(S(c+\gamma)\) as an achievable limit inferior.
+
+For the converse work in the uniform experiment. Transform each report
+\(u\) to \(t=G_\ell(u)\). The \(N\) best-rank reports are now independent
+uniforms, the good band is \([A,B]\), and a type \(s\) report has CDF
+\(Q_s=G_s\circ G_\ell^{-1}\) with positive continuous density \(f_s\) on
+\((0,1)\). Among the \(N\) best-rank uniforms let \(L\) count reports
+below \(A\) and \(U\) count reports at most \(B\). Write \(\eta=m^{-1/4}\) and set
+\[
+ a_N=\lfloor N(A-\eta)\rfloor,\qquad b_N=\lfloor N(1-B-\eta)\rfloor .
+\]
+Set \(i=a_N+1,\ j=N-b_N,\ h_0=j-i-1\). Use \(x=T_{(i)}\) and \(y=T_{(j)}\)
+as cuts. With probability \(1-o(1)\) they satisfy the event
+\[
+ E_m=\{x\in I_m,\ y\in H_m\},\qquad
+ I_m=[A-2\eta,A],\quad H_m=[B,B+2\eta].
+\]
+Write \(\delta_m=\PP(E_m^c)\). The four binomial tails at the endpoints
+give \(\delta_m\le4\exp(-N\eta^2/2)\) for all sufficiently large \(m\).
+The cut ranks and ranges are then interior. Off \(E_m\), delete any
+\(d_m\) sites.
+
+\smallskip\noindent\emph{Conditioning on the two sample cuts.}
+Write \(C=(x,y)\). Let \(V_-,V_0,V_+\) be the ordered best-rank observations
+strictly in the three intervals cut out by \(x,y\), each rescaled affinely
+onto \((0,1)\). Let \(O_k\) denote the law of \(k\) sorted independent
+uniforms. The joint density of the \(N\) order statistics is \(N!\) on the
+ordered simplex \citep[Chapter 2]{david}. Recovering the original scores in
+order from \(C,V_-,V_0,V_+\) has absolute Jacobian
+\(x^{i-1}(y-x)^{h_0}(1-y)^{N-j}\). The transformed density is
+constant in each normalized block on its own simplex. Since \(E_m\) depends
+only on \(C\), this gives the exact product law
+\begin{equation}
+ \mathcal L(C,V_-,V_0,V_+\mid E_m)
+ =\mathcal L(C\mid E_m)\otimes O_{i-1}\otimes O_{h_0}\otimes O_{N-j}.
+ \label{eq:cutproduct}
+\end{equation}
+On this event \(x<A<B<y\) almost surely. In particular \(L,U\) are functions
+of \(C,V_0\). At almost every such pair of cut values their conditional law is
+\[
+ (L-i,U-L,j-1-U)\mid C\ \sim\
+ \Mult\!\left(h_0\,;\frac{A-x}{y-x},\frac{B-A}{y-x},\frac{y-B}{y-x}\right).
+\]
+The probabilities depend on the cut values. Conditioning only on \(E_m\)
+already forces \(L\ge i\). The unconditional law assigns positive mass to
+\(L=0\).
+
+On \(E_m\) keep the \(a_N\) best-rank reports below \(x\) and the \(b_N\)
+above \(y\). For a type \(s\ne\ell\), retain reports only in these two
+tails. In the left tail use coordinate \(v=t/x\), and in the right tail
+use \(v=(t-y)/(1-y)\). At given cuts the proposed subdensities on \((0,1)\)
+are \(x f_s(xv)\) and \((1-y)f_s(y+(1-y)v)\). Thin them to the common
+subdensities
+\begin{align}
+ g_{s,L}(v)&=\inf_{x'\in I_m}x'f_s(x'v),&
+ g_{s,R}(v)&=\inf_{y'\in H_m}(1-y')f_s(y'+(1-y')v).
+ \label{eq:envelopes}
+\end{align}
+For each site accept with probability equal to the corresponding common
+subdensity divided by its proposed subdensity, using independent draws.
+Otherwise erase that site. Denote its mark by a left or right coordinate
+for a retained site and by \(\bot\) for an erasure. For type \(s\) this law
+assigns subdensities \(g_{s,L},g_{s,R}\) to the two tails and mass
+\(\rho_{s,m}=1-\int_0^1(g_{s,L}+g_{s,R})\) to \(\bot\).
+Given the entire best-rank sample on \(E_m\), the vector of marks at the
+named other sites has the product of these fixed laws. This follows by
+multiplying each proposal density by its acceptance probability and using
+independent draws across sites. The infima are measurable by interior
+continuity. The two subdensities are dominated by the integrable densities
+at \(x'=A,y'=B\), respectively. Dominated convergence makes their integrals
+tend to \(A_s\) and \(1-B_s\). Each type \(s\) erasure probability is
+therefore \(D_s+o(1)\). Write \(b\) for the number of these erasures and
+\(\lambda_m(v)=\PP(b=v\mid E_m)\). This is the law of a sum of independent
+Bernoulli variables with mean \(\sum_{s\ne\ell} e_s\rho_{s,m}\) and variance
+at most \(e/4\). There are finitely many site types and \(e=O(\sqrt m)\), so
+under \(\lambda_m\),
+\begin{equation}
+ b=\sum_{s\ne\ell}e_sD_s+o_{\PP}(\sqrt m).
+ \label{eq:erasedother}
+\end{equation}
+
+Delete \(d_m-b\) best-rank rows from the central pool, including the two
+cut rows among the eligible rows. Erase good reports first and pad from
+the same pool, breaking all choices by score order. For all large \(m\)
+the budget is feasible for every \(b\) since \(b\le e<d_m\) and the pool
+size is \(N-a_N-b_N=ND+2N\eta+O(1)>d_m\).
+
+\smallskip\noindent\emph{The full order of the responding labels.}
+First put a placeholder at every best-rank position in the reported
+order, leaving the other respondents' names visible. Within each tail the
+order comes from merging the normalized best-rank block with the retained
+marks on that side. Between the tails there are exactly
+\(N-a_N-b_N-d_m+b\) placeholders. Thus this list, \(b\), and the number
+\(b_L\) of other sites retained on the left are functions of \(V_-,V_+\)
+and the marks. Under \(E_m\) these three inputs are jointly independent of
+\((C,V_0)\) by \eqref{eq:cutproduct} and the product mark law.
+
+To fill the placeholders, consider the original permutation of the \(N\)
+best-rank names in score order. It is uniform and independent of the
+anonymous scores and marks. Conditional on those data, the ordered list of
+\(k_b=N-d_m+b\) selected best-rank positions is fixed, even though its
+middle positions may depend on \(L,U\). The probability of any particular
+ordered injection of distinct names at these positions is
+\((N-k_b)!/N!\). Hence one can fill the placeholders in order with the
+first \(k_b\) names of a fresh uniform permutation. This gives the same
+conditional law and uses only \(k_b\) from the selection. It follows that
+for \(Z=(\pi,b,b_L)\) there is a fixed law \(K_m\) such that
+\begin{equation}
+ \mathcal L(Z,C,L,U\mid E_m)
+   =K_m\otimes\mathcal L(C,L,U\mid E_m).
+ \label{eq:jointword}
+\end{equation}
+Here \(\pi\) contains the full labelled order and specifies the silent set.
+In particular \(\pi\) itself determines \(b\). The factorization is between
+the two displayed groups and concerns the rank experiment of
+Lemma~\ref{lem:word}.
+
+\smallskip\noindent\emph{The remaining deletion budget.}
+For integers \(k,t\) let \(H_{k,t}=\{L<k,\ U\ge k+t\}\).
+On \(E_m\) put \(t=d_m-b\). If \(U-L\ge t\), deleting \(t\) good
+best-rank rows leaves precisely the good ranks from \(b_L+L+1\) through
+\(b_L+U-t\). If \(U-L<t\), the interval is empty and all good rows have
+been erased. Thus rank \(k\) succeeds exactly on \(H_{k-b_L,t}\).
+
+Let \(\nu\) be the unconditional endpoint-count law, so
+\((L,U-L,N-U)\sim\Mult(N\,;A,B-A,1-B)\), and let \(\nu_E\) be the
+law of \((L,U)\) given \(E_m\). By \eqref{eq:jointword} the latter law
+still applies after conditioning on \(Z\). For every set \(H\) of count
+pairs, \((1-\delta_m)\nu_E(H)=\PP((L,U)\in H,E_m)\le\nu(H)\).
+For a fixed \(Z\), apply this inequality to each \(H_{k-b_L,t}\) and
+average with the weights from Lemma~\ref{lem:word}. This gives
+\[
+ (1-\delta_m)\sum_k w_{\pi,k}\nu_E(H_{k-b_L,t})
+ \le \max_{v\in\mathbb Z}\nu(H_{v,t})=V_{\ell,N}(t).
+\]
+The equality uses \eqref{eq:finite}, since the event is empty outside
+\(1\le v\le N-t\). Integrating over \(Z\mid E_m\) bounds the success
+probability mass on \(E_m\). Bound success off \(E_m\) by one. This
+gives the finite-sample comparison, for every \(m\) with the stated
+interior cuts and feasible budgets,
+\begin{equation}
+ W_{\boldsymbol\ell,m}(d_m)
+ \ \le\ \delta_m+\sum_{v=0}^e\lambda_m(v)V_{\ell,N}(d_m-v).
+ \label{eq:budgetmix}
+\end{equation}
+The deterministic common-rank maximization is performed separately at
+each feasible budget.
+
+Under the mixing law \(\lambda_m\), \eqref{eq:erasedother} gives
+\((d_m-b-ND)/\sqrt N=\sqrt{m/N}\{c+\Gamma_m+o_{\PP}(1)\}\to c+\gamma\)
+in probability. For \(\epsilon>0\) put
+\(t_N^\pm=\lfloor ND+(c+\gamma\pm\epsilon)\sqrt N\rfloor\).
+With probability tending to one the remaining budget is between these
+deterministic integers. Since \(V_{\ell,N}(t)\) decreases with \(t\) and
+lies in \([0,1]\), the sum in \eqref{eq:budgetmix} is between
+\(V_{\ell,N}(t_N^+)-o(1)\) and \(V_{\ell,N}(t_N^-)+o(1)\).
+Their respective limits are \(S(c+\gamma+\epsilon)\) and
+\(S(c+\gamma-\epsilon)\). The Gaussian \(Y\) in \eqref{eq:normal} has a
+bounded density, so \eqref{eq:scalar} is Lipschitz in \(c\).
+Let \(\epsilon\downarrow0\) and use \(\delta_m\to0\) and the pooled-rank
+lower bound. By \eqref{eq:pubgame}, both \(V_{\boldsymbol\ell,m}(d_m)\)
+and \(W_{\boldsymbol\ell,m}(d_m)\) tend to \(S(c+\gamma)\).
+This proves \eqref{eq:design}.
+
+For each \(m\) take an assignment maximizing \(W_{\boldsymbol\ell,m}(d_m)\).
+Along any subsequence realizing the limit superior of these maxima, a
+further subsequence has \(\Gamma_m\to\gamma\in[0,\infty]\). The preceding
+bounds give a limit at most \(S(c)\). By \eqref{eq:pubgame} this controls
+every sequence of public design laws. The point mass on the common
+maximizing assignment attains \(S(c)\) in the limit. Finally,
+\eqref{eq:allgood} holds also with ties and is bounded by
+\(\PP\{\Bin(m,D)>d_m\}\) by Bernoulli coupling. For \(c>0\) this tends
+to \(1-\Phi(c/\sqrt{D(1-D)})<1/2\).
+\end{proof}
+
+\smallskip\noindent\emph{A finite check of the conditioning step.}
+Take \(n=2,\ p=3/5,\ q=4/5\), six rank-2 sites, one rank-1 site and one
+deletion. For this check choose \(x=T_{(2)},y=T_{(5)}\) among the six
+best-rank scores, with cut ranges \([(5/13)^2,A]\) and \([B,(12/13)^2]\),
+where \(A=p^2,\ B=q^2\). Counting the scores in the five bins split by
+these four endpoints gives, at remaining budget one,
+\[
+ \max_k\nu_E(H_{k,1})=0.35472149\ldots,\qquad
+ \max_k\nu(H_{k,1})=0.29712922624.
+\]
+The factor \(1-\delta_m\) in the comparison of the two count laws matters
+even for a fixed budget. The accompanying exact calculation integrates the
+retained rank-1 score and enumerates the \(6!\) original permutations of
+best-rank names. It gives the same full law of \((\pi,b,b_L)\) at each
+of the six endpoint-count pairs possible on the cut event.
+
+\begin{thebibliography}{99}\small
+\setlength{\itemsep}{2pt}
+\bibitem[Adell and Jodr\'a(2006)]{adell}
+Adell, J. A. and Jodr\'a, P. (2006).
+\href{https://doi.org/10.1155/JIA/2006/64307}{Exact Kolmogorov and total variation distances between some familiar discrete distributions}.
+\emph{Journal of Inequalities and Applications} \textbf{2006}, article 64307.
+\bibitem[Aharoni et~al.(2017)]{gallai}
+Aharoni, R., Holzman, R. and Zerbib, S. (2017).
+\href{https://doi.org/10.1007/s00454-017-9923-6}{Edge-covers in \(d\)-interval hypergraphs}.
+\emph{Discrete \& Computational Geometry} \textbf{58}, 650--662.
+\bibitem[\'Alvarez-Esteban et~al.(2012)]{trimming}
+\'Alvarez-Esteban, P. C., del Barrio, E., Cuesta-Albertos, J. A. and
+Matr\'an, C. (2012).
+\href{https://doi.org/10.3150/11-BEJ351}{Similarity of samples and trimming}.
+\emph{Bernoulli} \textbf{18}, 606--634.
+\bibitem[Correa et~al.(2022)]{correa}
+Correa, J., D\"utting, P., Fischer, F. and Schewior, K. (2022).
+\href{https://doi.org/10.1287/moor.2021.1167}{Prophet inequalities for independent and identically distributed random variables from an unknown distribution}.
+\emph{Mathematics of Operations Research} \textbf{47}, 1287--1309.
+\bibitem[David and Nagaraja(2003)]{david}
+David, H. A. and Nagaraja, H. N. (2003).
+\href{https://doi.org/10.1002/0471722162.ch2}{Basic distribution theory}.
+In \emph{Order Statistics}, 3rd ed., pp.~9--32. Wiley.
+\bibitem[Hoeffding(1963)]{hoeffding}
+Hoeffding, W. (1963).
+\href{https://doi.org/10.1080/01621459.1963.10500830}{Probability inequalities for sums of bounded random variables}.
+\emph{Journal of the American Statistical Association} \textbf{58}, 13--30.
+\bibitem[Humbert et~al.(2023)]{humbert}
+Humbert, P., Le Bars, B., Bellet, A. and Arlot, S. (2023).
+\href{https://proceedings.mlr.press/v202/humbert23a.html}{One-shot federated conformal prediction}.
+\emph{Proceedings of Machine Learning Research} \textbf{202}, 14153--14177.
+\bibitem[Kang et~al.(2024)]{kang}
+Kang, M., Lin, Z., Sun, J., Xiao, C. and Li, B. (2024).
+\href{https://proceedings.mlr.press/v235/kang24c.html}{Certifiably Byzantine-robust federated conformal prediction}.
+\emph{Proceedings of Machine Learning Research} \textbf{235}, 23022--23057.
+\bibitem[Malinovsky and Rinott(2011)]{malinovsky}
+Malinovsky, Y. and Rinott, Y. (2011).
+\href{https://doi.org/10.1016/j.jspi.2011.02.016}{Best invariant and minimax estimation of quantiles in finite populations}.
+\emph{Journal of Statistical Planning and Inference} \textbf{141}, 2633--2644.
+\bibitem[Pr\'ekopa(1973)]{prekopa}
+Pr\'ekopa, A. (1973).
+\href{https://acta.bibl.u-szeged.hu/14411/}{On logarithmic concave measures and functions}.
+\emph{Acta Scientiarum Mathematicarum (Szeged)} \textbf{34}, 335--343.
+\bibitem[Qiao and Valiant(2018)]{qiao}
+Qiao, M. and Valiant, G. (2018).
+\href{https://doi.org/10.4230/LIPIcs.ITCS.2018.47}{Learning discrete distributions from untrusted batches}.
+\emph{Leibniz International Proceedings in Informatics} \textbf{94},
+47:1--47:20.
+\bibitem[Ramsey(1930)]{ramsey}
+Ramsey, F. P. (1930).
+\href{https://doi.org/10.1112/plms/s2-30.1.264}{On a problem of formal logic}.
+\emph{Proceedings of the London Mathematical Society} (2) \textbf{30}, 264--286.
+\bibitem[Yu(1992)]{yu}
+Yu, Q. (1992).
+\href{https://www.ism.ac.jp/editsec/aism/pdf/044_4_0729.pdf}{Minimax invariant estimator of a continuous distribution function}.
+\emph{Annals of the Institute of Statistical Mathematics} \textbf{44}, 729--735.
+\end{thebibliography}
+\end{document}
